@@ -1,0 +1,162 @@
+Sathyanarayan Rao (2024). Transmittance and Reflectance Spectra of Multilayered Dielectric Stack using Transfer Matrix Method (https://www.mathworks.com/matlabcentral/fileexchange/47637-transmittance-and-reflectance-spectra-of-multilayered-dielectric-stack-using-transfer-matrix-method), MATLAB Central File Exchange. Retrieved September 30, 2024.
+ec1 = 0.7+0.05i; %permittivity of biased front conductive layer. Unbiased ec1 = 0.7+0.3i
+uc1 = 1; %permeability of front conductive layer 
+tc1 = 0.2; %thickness of front conductive layer
+tc1 = tc1*10^-6; %thickness in micrometers
+ec2 = 0.7+0.3i;%permittivity of  back conductive layer
+uc2 = 1;%permeability of back conductive layer
+tc2 = 0.2; %thickness of back conductive layer
+tc2 = tc2*10^-6;%thickness in micrometers
+ei = 1.01+0.0001i; % permittivity of insulating layer
+ui = 1; %permeability of insulating layer
+ti = 200; %thickness of insulating layer in microns
+ti = ti*1*10^-6;
+f = 352591; % frequency in GHz
+f = f*10^9;
+tm = 10^-7;
+% relative impedances for all materials
+Zc1 =(uc1/ec1)^0.5;
+Zc2 =(uc2/ec2)^0.5;
+Zi =(ui/ei)^0.5;
+Zo =(1)^0.5;
+Zm =(1/(50000000-50000000i))^0.5;
+% relative refractive indices of all materials
+nc1 =(ec1*uc1)^0.5;
+nc2 =(ec2*uc2)^0.5;
+ni =(ei*ui)^0.5;
+no =(1)^0.5;
+nm =(50000+50000i)^0.5;
+%k values for all materials
+kc1 = 2*pi*f*nc1/(3*10^8);
+kc2 = 2*pi*f*nc2/(3*10^8);
+ki = 2*pi*f*ni/(3*10^8);
+ko = 2*pi*f/(3*10^8);
+km = 2*pi*f*nm/(3*10^8);
+% calculating Transmission Matrix normal incidence
+% transfer from air to first surface, Moc
+Moc1 = zeros(2);
+roc = (Zc1-Zo)/(Zc1+Zo);
+toc = 2*no/(nc1+no);
+Moc1(1,1) = 1/toc;
+Moc1(1,2) = roc/toc;
+Moc1(2,1) = roc/toc;
+Moc1(2,2) = 1/toc;
+% transfer from air to first surface, Moi
+Moi = zeros(2);
+roi = (Zi-Zo)/(Zi+Zo);
+toi = 2*no/(ni+no);
+Moi(1,1) = 1/toi;
+Moi(1,2) = roi/toi;
+Moi(2,1) = roi/toi;
+Moi(2,2) = 1/toi;
+%transfer from  back conductor to air
+rco = (Zo-Zc2)/(Zc2+Zo);
+tco = 2*nc2/(nc2+no);
+Mco(1,1) = 1/tco;
+Mco(1,2) = rco/tco;
+Mco(2,1) = rco/tco;
+Mco(2,2) = 1/tco;
+%propogation in front conductor, Pc1
+Pc1 = zeros(2);
+Pc1(1,1) = exp(-1i*(kc1*tc1));
+Pc1(2,2) = exp(1i*(kc1*tc1));
+%propogation in back conductor, Pc2
+Pc2 = zeros(2);
+Pc2(1,1) = exp(-1i*(kc2*tc2));
+Pc2(2,2) = exp(1i*(kc2*tc2));
+%transfer from  front conductor to insulator, Mci
+Mci = zeros(2);
+rci = (Zi-Zc1)/(Zc1+Zi);
+tci = 2*nc1/(nc1+ni);
+Mci(1,1) = 1/tci;
+Mci(1,2) = rci/tci;
+Mci(2,1) = rci/tci;
+Mci(2,2) = 1/tci;
+%progatation in imsulator, Pi
+Pi = zeros(2);
+Pi(1,1) = exp(-1i*(ki*ti));
+Pi(2,2) = exp(1i*(ki*ti));
+%transfer from insulator to back conductor, Mic
+Mic = zeros(2);
+ric = (Zc2-Zi)/(Zc2+Zi);
+tic = 2*ni/(nc2+ni);
+Mic(1,1) = 1/tic;
+Mic(1,2) = ric/tic;
+Mic(2,1) = ric/tic;
+Mic(2,2) = 1/tic;
+%transfer from  front conductor to mirror
+Mcm1 = zeros(2);
+rcm1 = (Zm-Zc1)/(Zm+Zc1);
+tcm1 = 2*nc1/(nm+nc1);
+Mcm1(1,1) = 1/tcm1;
+Mcm1(1,2) = rcm1/tcm1;
+Mcm1(2,1) = rcm1/tcm1;
+Mcm1(2,2) = 1/tcm1;
+%transfer from  back conductor to mirror
+Mcm2 = zeros(2);
+rcm2 = (Zm-Zc2)/(Zm+Zc2);
+tcm2 = 2*nc2/(nm+nc2);
+Mcm2(1,1) = 1/tcm2;
+Mcm2(1,2) = rcm2/tcm2;
+Mcm2(2,1) = rcm2/tcm2;
+Mcm2(2,2) = 1/tcm1;
+%Propagation in mirror, Pm
+Pm = zeros(2);
+Pm(1,1) = exp(-1i*(km*tm));
+Pm(2,2) = exp(1i*(km*tm));
+%Transfer from mirror to air
+Mma = zeros(2);
+rma = (Zo-Zm)/(Zo+Zm);
+tma = 2*nm/(no+nm);
+Mma(1,1) = 1/tma;
+Mma(1,2) = rma/tma;
+Mma(2,1) = rma/tma;
+Mma(2,2) = 1/tma;
+%Transfer from air to mirror
+Mam = zeros(2);
+ram = (Zm-Zo)/(Zo+Zm);
+tam = 2*no/(no+nm);
+Mam(1,1) = 1/tam;
+Mam(1,2) = ram/tam;
+Mam(2,1) = ram/tam;
+Mam(2,2) = 1/tam;
+%Add loop to do up to n layers
+ 
+%TRA of conductor layer-test
+TTM_c1 = Moc1*Pc1*Mco;
+xc1 = 1/TTM_c1(1,1);
+AAtrans_c = abs(xc1^2);
+ref_c = abs((TTM_c1(2,1)^2)/(TTM_c1(1,1)^2));
+abs_c = 1-trans_c-ref_c;
+%TRA of mirror layer-test
+TTM_m = Mam*Pm*Mma;
+xm = 1/TTM_m(1,1);
+trans_m = abs(xm^2);
+ref_m = abs((TTM_m(2,1)^2)/(TTM_m(1,1)^2));
+%TRA of conductor on mirror
+TTM_conm =  Moc1*Pc1*Mcm1*Pm*Mma;%
+xconm = 1/TTM_conm(1,1);
+trans_conm = abs(xconm^2);
+ref_conm = abs((TTM_conm(2,1)^2)/(TTM_conm(1,1)^2));
+ 
+% TRA of air-conductor-insulator-conductor-air Optical Path 1
+TTM_1 = Moc1*Pc1*Mci*Pi*Mic*Pc2*Mco;
+x1 = 1/TTM_1(1,1);
+trans_1 = abs(x1^2);
+ref_1 = abs((TTM_1(2,1)^2)/(TTM_1(1,1)^2));
+abs_1 = 1-trans_1-ref_1;
+% TRA of air-conductor-insulator-conductor-mirror Optical Path 2
+TTM_2 = Moc1*Pc1*Mci*Pi*Mic*Pc2*Mcm2*Pm*Mma;
+x2 = 1/TTM_2(1,1);
+trans_2 = abs(x2^2);
+ref_2 = abs((TTM_2(2,1)^2)/(TTM_2(1,1)^2));
+abs_2 = 1-trans_2-ref_2;
+% TRA of air-conductor-mirror Optical Path 3
+TTM_3 = Moc1*Pc1*Mcm1*Pm*Mma;
+x3 = 1/TTM_3(1,1);
+trans_3 = abs(x3^2);
+ref_3 = abs((TTM_3(2,1)^2)/(TTM_3(1,1)^2));
+abs_3 = 1-trans_3-ref_3;
+ 
+AARef = [ref_1, ref_2, ref_3];
+AATrans = [trans_1, trans_2, trans_3];
